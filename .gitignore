@@ -1,0 +1,18 @@
+# Local runtime state and build products
+*.exe
+*.pdb
+*.ini
+*.user
+.vs/
+bin/
+obj/
+dist/
+tests/
+动作预览/
+角色模板/
+character.txt
+check-error.txt
+before-*/
+Thumbs.db
+.DS_Store
+
