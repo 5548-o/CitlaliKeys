@@ -191,11 +191,37 @@ partial class Studio {
         template=Path.Combine(root,"角色模板");
         bundled=String.Equals(root,here,StringComparison.OrdinalIgnoreCase)?null:Path.Combine(here,"Characters");
     }
+    static string documents=here;
+    static bool PrepareBundle(string root){
+        var assembly=typeof(Studio).Assembly;
+        const string prefix="Bundle/";
+        if(assembly.GetManifestResourceInfo(prefix+"使用说明.txt")==null)return false;
+        ConfigureStorage(root);
+        documents=Path.Combine(root,"Bundled",assembly.GetName().Version.ToString());
+        bundled=Path.Combine(documents,"Characters");
+        foreach(string resource in assembly.GetManifestResourceNames()){
+            if(!resource.StartsWith(prefix,StringComparison.Ordinal))continue;
+            string path=Path.Combine(documents,resource.Substring(prefix.Length).Replace('/','\\'));
+            if(File.Exists(path))continue;
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            // Publish only complete files, even if two launches overlap.
+            string temp=path+"."+Guid.NewGuid().ToString("N")+".tmp";
+            try{
+                using(var input=assembly.GetManifestResourceStream(resource))
+                using(var output=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None))
+                    input.CopyTo(output);
+                try{File.Move(temp,path);}
+                catch(IOException){if(!File.Exists(path))throw;}
+            }finally{if(File.Exists(temp))File.Delete(temp);}
+        }
+        return true;
+    }
     static void PrepareStorage(){
+        var root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CitlaliKeys");
+        if(PrepareBundle(root))return;
         // Retain portable settings when possible. A protected installation
         // can still use its bundled art alongside the current user's imports.
         if(Writable(here)&&(!Directory.Exists(library)||Writable(library)))return;
-        var root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CitlaliKeys");
         Directory.CreateDirectory(root);
         ConfigureStorage(root);
     }
@@ -315,7 +341,7 @@ partial class Studio {
         roles.DropDownItems.Add("打开角色库",null,delegate{TryRole(()=>OpenFolder(library));});
         roles.DropDownItems.Add("打开分层模板",null,delegate{TryRole(delegate{MakeTemplate();OpenFolder(template);});});
         roles.DropDownItems.Add("角色制作说明",null,delegate{
-            TryRole(()=>System.Diagnostics.Process.Start(Path.Combine(Environment.SystemDirectory,"notepad.exe"),"\""+Path.Combine(here,"角色接口说明.md")+"\""));
+            TryRole(()=>System.Diagnostics.Process.Start(Path.Combine(Environment.SystemDirectory,"notepad.exe"),"\""+Path.Combine(documents,"角色接口说明.md")+"\""));
         });
         if(role.folder!=null){
             roles.DropDownItems.Add(new ToolStripSeparator());

@@ -40,12 +40,12 @@ partial class Studio {
         void Check(string name,bool value){Get<Controls.CheckBox>(name).IsChecked=value;}
         void Label(string name,string value){Get<Controls.TextBlock>(name).Text=value;}
         void OpenDocument(params string[] names){
-            var file=Array.Find(names,n=>File.Exists(Path.Combine(here,n)));
+            var file=Array.Find(names,n=>File.Exists(Path.Combine(documents,n)));
             if(file==null){
                 UI.MessageBox.Show(window,"未找到 "+names[0]+"。请完整解压下载包，再打开说明。","键鼠桌宠",UI.MessageBoxButton.OK,UI.MessageBoxImage.Information);
                 return;
             }
-            System.Diagnostics.Process.Start(Path.Combine(Environment.SystemDirectory,"notepad.exe"),"\""+Path.Combine(here,file)+"\"");
+            System.Diagnostics.Process.Start(Path.Combine(Environment.SystemDirectory,"notepad.exe"),"\""+Path.Combine(documents,file)+"\"");
         }
         void Import(){
             var previous=app.role;

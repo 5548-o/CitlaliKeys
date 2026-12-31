@@ -375,6 +375,13 @@ partial class Studio : Form {
             if(arg==""||arg=="--pet"||arg=="--template")PrepareStorage();
             using(var f=new Studio()){
                 f.LayoutDesk();f.LoadSprites(arg==""||arg=="--pet");
+                if(arg=="--bundle-check"){
+                    if(!PrepareBundle(Path.Combine(here,"tests","bundle")))throw new Exception("No embedded bundle");
+                    string[] folders=LibraryFolders();
+                    if(folders.Length!=4)throw new Exception("Incomplete character library");
+                    foreach(string folder in folders)f.ApplyCharacter(Character.Load(folder),false);
+                    return 0;
+                }
                 if(arg=="--ui-check"){f.CheckDashboard();return 0;}
                 if(arg=="--template"){MakeTemplate();return 0;}
                 if(arg=="--characters"){f.CheckRoles();return 0;}
